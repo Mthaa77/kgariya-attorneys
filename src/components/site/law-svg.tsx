@@ -40,18 +40,20 @@ function useSvgEntrance() {
     };
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    prepare();
 
-    if (reduced) {
+    if (reduced || !("IntersectionObserver" in window)) {
+      prepare();
       svg.classList.add("is-inview");
       return;
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) {
+        const near = entry.isIntersecting;
+        svg.classList.toggle("is-suspended", !near);
+        if (near && !svg.classList.contains("is-inview")) {
+          prepare();
           svg.classList.add("is-inview");
-          observer.disconnect();
         }
       },
       { rootMargin: "80px 0px" },
@@ -157,8 +159,6 @@ export function ScalesOfJusticeArt({ className = "" }: { className?: string }) {
       <motion.g
         className="svg-loop-pan-left"
         style={{ transformBox: "fill-box", transformOrigin: "top center" }}
-        animate={reduced ? undefined : { rotate: [0, 2.4, 0, -2, 0] }}
-        transition={{ duration: 6.4, repeat: Infinity, ease: "easeInOut" }}
       >
         <motion.path d="M86 98 L68 146 M86 98 L104 146" stroke={`url(#${goldId})`} strokeWidth="1.6" strokeLinecap="round" {...draw(reduced, 1.05, 0.7)} />
         <motion.path d="M64 148 Q86 170 108 148" stroke={`url(#${goldId})`} strokeWidth="2.2" strokeLinecap="round" {...draw(reduced, 1.25, 0.7)} />
@@ -168,8 +168,6 @@ export function ScalesOfJusticeArt({ className = "" }: { className?: string }) {
       <motion.g
         className="svg-loop-pan-right"
         style={{ transformBox: "fill-box", transformOrigin: "top center" }}
-        animate={reduced ? undefined : { rotate: [0, -2.4, 0, 2, 0] }}
-        transition={{ duration: 6.4, repeat: Infinity, ease: "easeInOut", delay: 0.35 }}
       >
         <motion.path d="M254 98 L236 146 M254 98 L272 146" stroke={`url(#${goldId})`} strokeWidth="1.6" strokeLinecap="round" {...draw(reduced, 1.15, 0.7)} />
         <motion.path d="M232 148 Q254 170 276 148" stroke={`url(#${goldId})`} strokeWidth="2.2" strokeLinecap="round" {...draw(reduced, 1.35, 0.7)} />
@@ -215,29 +213,21 @@ export function GavelStrikeArt({ className = "" }: { className?: string }) {
         <motion.circle
           key={i} className={`svg-gavel-impact svg-gavel-impact-${i}`} cx="168" cy="174" r="5" fill="none" stroke={`url(#${goldId})`} strokeWidth="1.8"
           initial={{ opacity: 0 }}
-          animate={reduced ? { opacity: 0 } : { opacity: [0, 0.75, 0], r: [4, 26] }}
-          transition={{ duration: 0.85, times: [0, 0.25, 1], repeat: Infinity, repeatDelay: 2.75, delay: 1.3 + i * 0.2, ease: "easeOut" }}
         />
       ))}
       {/* sparks */}
       <motion.path
         d="M196 160 L206 150" className="svg-gavel-spark-a" stroke={`url(#${goldId})`} strokeWidth="2" strokeLinecap="round"
         initial={{ opacity: 0 }}
-        animate={reduced ? { opacity: 0 } : { opacity: [0, 1, 0], x: [0, 5], y: [0, -5] }}
-        transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3.1, delay: 1.32, ease: "easeOut" }}
       />
       <motion.path
         d="M204 174 L217 170" className="svg-gavel-spark-b" stroke={`url(#${goldId})`} strokeWidth="2" strokeLinecap="round"
         initial={{ opacity: 0 }}
-        animate={reduced ? { opacity: 0 } : { opacity: [0, 1, 0], x: [0, 6] }}
-        transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3.1, delay: 1.38, ease: "easeOut" }}
       />
       {/* gavel — pivot at handle end */}
       <motion.g
         className="svg-loop-gavel"
         style={{ transformBox: "fill-box", transformOrigin: "0% 100%" }}
-        animate={reduced ? undefined : { rotate: [-18, 4, 4, -18] }}
-        transition={{ duration: 3.6, times: [0, 0.3, 0.45, 1], repeat: Infinity, ease: ["easeIn", "easeOut", "easeInOut"] }}
       >
         <motion.path d="M52 208 L148 132" stroke={`url(#${goldId})`} strokeWidth="4.5" strokeLinecap="round" {...draw(reduced, 0.5, 0.8)} />
         <g transform="rotate(49 158 124)">
@@ -290,8 +280,6 @@ export function CourthouseColumnsArt({
         <motion.g
           className="svg-loop-courthouse-halo"
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          animate={reduced ? undefined : { rotate: 360 }}
-          transition={{ duration: 70, repeat: Infinity, ease: "linear" }}
         >
           <circle cx="280" cy="118" r="84" stroke={GOLD} strokeWidth="1" strokeDasharray="2 10" opacity="0.4" />
         </motion.g>
@@ -336,8 +324,6 @@ export function ProteaEmblem({ className = "" }: { className?: string }) {
         <motion.g
           className="svg-loop-protea-ring"
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          animate={reduced ? undefined : { rotate: 360 }}
-          transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
         >
           <circle cx="100" cy="100" r="92" stroke="#a9863d" strokeWidth="1" strokeDasharray="1.5 9" strokeOpacity="0.55" />
         </motion.g>
@@ -347,8 +333,6 @@ export function ProteaEmblem({ className = "" }: { className?: string }) {
       <motion.g
         className="svg-loop-protea-bloom"
         style={{ transformBox: "fill-box", transformOrigin: "center" }}
-        animate={reduced ? undefined : { scale: [1, 1.03, 1] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       >
         {Array.from({ length: 10 }).map((_, i) => (
           <g key={`o${i}`} transform={`rotate(${i * 36} 100 100)`}>
@@ -472,16 +456,12 @@ export function SAMandateMap({ className = "" }: { className?: string }) {
       {MAP_ARCS.map((a) => (
         <g key={a.d}>
           <motion.path d={a.d} stroke="#d9bd7c" strokeOpacity="0.55" strokeWidth="1.4" fill="none" {...draw(reduced, a.delay, 1)} />
-          {!reduced && (
-            <motion.g className="svg-map-comet-wrap" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={VIEW} transition={{ delay: a.delay + 0.9, duration: 0.4 }}>
-              <motion.path
-                className="svg-map-comet"
-                d={a.d} pathLength={1} strokeDasharray="0.06 0.94" stroke={GOLD_SOFT} strokeWidth="1.7" strokeLinecap="round" fill="none"
-                animate={{ strokeDashoffset: [0, -1] }}
-                transition={{ duration: 2.8, repeat: Infinity, ease: "linear", delay: a.delay + 0.9 }}
-              />
-            </motion.g>
-          )}
+          <motion.g className="svg-map-comet-wrap" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={VIEW} transition={{ delay: a.delay + 0.9, duration: 0.4 }}>
+            <motion.path
+              className="svg-map-comet"
+              d={a.d} pathLength={1} strokeDasharray="0.06 0.94" stroke={GOLD_SOFT} strokeWidth="1.7" strokeLinecap="round" fill="none"
+            />
+          </motion.g>
         </g>
       ))}
       {/* city dots */}
@@ -499,8 +479,6 @@ export function SAMandateMap({ className = "" }: { className?: string }) {
           {[0, 1].map((i) => (
             <motion.circle
               key={i} className={`svg-map-ripple svg-map-ripple-${i}`} cx="330" cy="134" r="6" fill="none" stroke={GOLD_LIGHT} strokeWidth="1.4"
-              animate={reduced ? undefined : { r: [6, 26], opacity: [0.6, 0] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 3 + i * 1.1 }}
             />
           ))}
         </g>
@@ -584,8 +562,6 @@ export function ContractSigningArt({ className = "" }: { className?: string }) {
       <Fade delay={3.4} duration={0.6}>
         <motion.circle
           cx="212" cy="196" r="20" fill="none" stroke={GOLD} strokeWidth="1.2" className="svg-contract-glow"
-          animate={reduced ? undefined : { r: [20, 27], opacity: [0.5, 0] }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }}
         />
       </Fade>
     </svg>
@@ -611,8 +587,6 @@ export function JusticeSeal({ className = "" }: { className?: string }) {
       <motion.g
         className="svg-loop-justice-text"
         style={{ transformBox: "fill-box", transformOrigin: "center" }}
-        animate={reduced ? undefined : { rotate: 360 }}
-        transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
       >
         <text fontSize="10" letterSpacing="2.2" fontWeight="700" fill={GOLD} fillOpacity="0.7">
           <textPath href={`#${arcId}`} xlinkHref={`#${arcId}`}>KGARIYA ATTORNEYS · REPUBLIC OF SOUTH AFRICA ·</textPath>
@@ -622,8 +596,6 @@ export function JusticeSeal({ className = "" }: { className?: string }) {
       <motion.g
         className="svg-loop-justice-ring"
         style={{ transformBox: "fill-box", transformOrigin: "center" }}
-        animate={reduced ? undefined : { rotate: -360 }}
-        transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
       >
         <circle cx="100" cy="100" r="60" stroke={GOLD} strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 7" fill="none" />
       </motion.g>
@@ -754,21 +726,21 @@ export function ConstitutionCodexArt({ className = "" }: { className?: string })
 
       {/* rotating dashed ring — inner */}
       <Fade delay={0.5} duration={1.1}>
-        <motion.g className="svg-loop-codex-inner" style={haloOrigin} animate={reduced ? undefined : { rotate: 360 }} transition={{ duration: 80, repeat: Infinity, ease: "linear" }}>
+        <motion.g className="svg-loop-codex-inner" style={haloOrigin}>
           <circle cx={CODEX_CX} cy={CODEX_CY} r="172" stroke={GOLD} strokeWidth="1" strokeDasharray="2 9" opacity="0.42" fill="none" />
         </motion.g>
       </Fade>
 
       {/* counter-rotating dashed ring — outer */}
       <Fade delay={0.65} duration={1.1}>
-        <motion.g className="svg-loop-codex-outer" style={haloOrigin} animate={reduced ? undefined : { rotate: -360 }} transition={{ duration: 110, repeat: Infinity, ease: "linear" }}>
+        <motion.g className="svg-loop-codex-outer" style={haloOrigin}>
           <circle cx={CODEX_CX} cy={CODEX_CY} r="202" stroke={GOLD} strokeWidth="1" strokeDasharray="1 16" opacity="0.3" fill="none" />
         </motion.g>
       </Fade>
 
       {/* slow-turning sun rays */}
       <Fade delay={0.75} duration={1.2}>
-        <motion.g className="svg-loop-codex-rays" style={haloOrigin} animate={reduced ? undefined : { rotate: 360 }} transition={{ duration: 120, repeat: Infinity, ease: "linear" }}>
+        <motion.g className="svg-loop-codex-rays" style={haloOrigin}>
           {CODEX_RAYS.map((p, i) => (
             <line key={i} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke={GOLD} strokeOpacity="0.42" strokeWidth="1.2" strokeLinecap="round" />
           ))}
@@ -777,7 +749,7 @@ export function ConstitutionCodexArt({ className = "" }: { className?: string })
 
       {/* orbiting gold particles */}
       <Fade delay={0.85} duration={1.2}>
-        <motion.g className="svg-loop-codex-orbit" style={haloOrigin} animate={reduced ? undefined : { rotate: -360 }} transition={{ duration: 55, repeat: Infinity, ease: "linear" }}>
+        <motion.g className="svg-loop-codex-orbit" style={haloOrigin}>
           {CODEX_ORBITS.map((p, i) => (
             <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={GOLD} opacity={0.4 + (i % 3) * 0.22} />
           ))}
@@ -786,7 +758,7 @@ export function ConstitutionCodexArt({ className = "" }: { className?: string })
 
       {/* ——— scales of justice rising from the codex (entrance → float loop → sway loops) ——— */}
       <Fade delay={0.1}>
-        <motion.g className="svg-loop-codex-float" animate={reduced ? undefined : { y: [0, -5, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}>
+        <motion.g className="svg-loop-codex-float">
           {/* finial · orb · capital · stem · beam — solid gold on straight lines:
               objectBoundingBox gradients never paint on zero-height bboxes */}
           <motion.path d="M380 84 L387 96 L380 108 L373 96 Z" stroke={`url(#${goldId})`} strokeWidth="2" strokeLinejoin="round" {...draw(reduced, 0.15, 0.6)} />
@@ -808,8 +780,6 @@ export function ConstitutionCodexArt({ className = "" }: { className?: string })
           <motion.g
             className="svg-loop-codex-pan-left"
             style={{ transformBox: "fill-box", transformOrigin: "top center" }}
-            animate={reduced ? undefined : { rotate: [0, 2.2, 0, -1.8, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
           >
             <motion.path d="M290 144 L272 190 M290 144 L308 190" stroke={`url(#${goldId})`} strokeWidth="1.6" strokeLinecap="round" {...draw(reduced, 1.0, 0.6)} />
             <motion.path d="M268 192 Q290 214 312 192" stroke={`url(#${goldId})`} strokeWidth="2.2" strokeLinecap="round" {...draw(reduced, 1.15, 0.6)} />
@@ -819,8 +789,6 @@ export function ConstitutionCodexArt({ className = "" }: { className?: string })
           <motion.g
             className="svg-loop-codex-pan-right"
             style={{ transformBox: "fill-box", transformOrigin: "top center" }}
-            animate={reduced ? undefined : { rotate: [0, -2.2, 0, 1.8, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
           >
             <motion.path d="M470 144 L452 190 M470 144 L488 190" stroke={`url(#${goldId})`} strokeWidth="1.6" strokeLinecap="round" {...draw(reduced, 1.08, 0.6)} />
             <motion.path d="M448 192 Q470 214 492 192" stroke={`url(#${goldId})`} strokeWidth="2.2" strokeLinecap="round" {...draw(reduced, 1.23, 0.6)} />

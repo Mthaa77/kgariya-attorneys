@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { useActiveSection } from "@/hooks/use-active-section";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 
 const WELCOME_EASE = [0.22, 1, 0.36, 1] as const;
-import { Pause, Play } from "lucide-react";
 
 export function WelcomeFilm() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const active = useActiveSection(videoRef);
+  const [manualPlay, setManualPlay] = useState<boolean | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const reduceMotion = useReducedMotion();
 
@@ -16,42 +19,41 @@ export function WelcomeFilm() {
     const video = videoRef.current;
     if (!video) return;
 
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncPlayback = () => setIsPlaying(!video.paused);
 
     video.addEventListener("play", syncPlayback);
     video.addEventListener("pause", syncPlayback);
 
-    if (motionPreference.matches) {
-      video.pause();
-    } else {
-      void video.play().catch(() => setIsPlaying(false));
-    }
-
-    const handleMotionPreference = (event: MediaQueryListEvent) => {
-      if (event.matches) {
-        video.pause();
-      }
-    };
-
-    motionPreference.addEventListener("change", handleMotionPreference);
-
     return () => {
       video.removeEventListener("play", syncPlayback);
       video.removeEventListener("pause", syncPlayback);
-      motionPreference.removeEventListener("change", handleMotionPreference);
     };
   }, []);
 
-  const togglePlayback = () => {
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
-    if (video.paused) {
-      void video.play().catch(() => setIsPlaying(false));
-    } else {
+    if (!active || !(manualPlay ?? !reduceMotion)) {
       video.pause();
+      return;
     }
+
+    let cancelled = false;
+    void video.play().catch(() => {
+      if (!cancelled) {
+        setIsPlaying(false);
+        setManualPlay(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+      video.pause();
+    };
+  }, [active, manualPlay, reduceMotion]);
+
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (video) setManualPlay(video.paused);
   };
 
   return (
@@ -84,7 +86,7 @@ export function WelcomeFilm() {
               loop
               playsInline
               poster="/images/kgariya-full-logo.webp"
-              preload="metadata"
+              preload="none"
               aria-label="Animated Kgariya Attorneys logo"
             >
               <source src="/videos/kgariya-welcome-film.mp4" type="video/mp4" />

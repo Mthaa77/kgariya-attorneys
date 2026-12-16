@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useActiveSection } from "@/hooks/use-active-section";
+
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Quote, Scale } from "lucide-react";
 import { navigate } from "@/lib/router";
@@ -15,8 +17,12 @@ const DURATION = 6500;
  * auto-advance, pause-on-hover and manual navigation.
  */
 export function Testimonials() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [userPaused, setPaused] = useState(false);
+
+  const activeSection = useActiveSection(sectionRef);
+  const paused = userPaused || !activeSection;
 
   useEffect(() => {
     if (paused) return;
@@ -31,6 +37,7 @@ export function Testimonials() {
 
   return (
     <section
+      ref={sectionRef}
       id="testimonials"
       aria-label="Client voices"
       className="scroll-mt-24 bg-white py-24 sm:py-28"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ArrowRight, ArrowUpRight, BadgeCheck, MapPin } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { navigate } from "@/lib/router";
@@ -82,12 +83,26 @@ const HOME_SCENE_VARIANTS = {
 
 export function HomePage() {
   const reduceMotion = useReducedMotion();
+  const root = useRef<HTMLDivElement>(null);
+
+  // Pause decorative loops without re-rendering the full homepage on scroll.
+  useEffect(() => {
+    if (!root.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle("decorations-paused", !entry.isIntersecting);
+      }
+    }, { rootMargin: "100px 0px" });
+    root.current.querySelectorAll("section").forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   const latest = ARTICLES.slice(0, 3);
   const featured = latest[0];
   const rest = latest.slice(1);
 
   return (
-    <div>
+    <div ref={root}>
       <HeroSlider />
 
       {/* ——— Premium live ticker ——— */}
