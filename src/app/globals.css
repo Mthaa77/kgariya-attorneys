@@ -830,3 +830,10 @@
     animation: none !important;
   }
 }
+
+/* Leave entrance classes in place so returning artwork resumes in phase. */
+.svg-art:not(.is-inview) [class*="svg-"],
+.svg-art.is-suspended [class*="svg-"],
+[data-suspended="true"] :is(.animate-kenburns, .animate-light-sweep, .animate-scroll-cue) {
+  animation-play-state: paused;
+}

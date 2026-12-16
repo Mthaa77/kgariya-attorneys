@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useActiveSection } from "@/hooks/use-active-section";
+
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, FileText, MousePointerClick } from "lucide-react";
 import { navigate } from "@/lib/router";
@@ -22,8 +24,12 @@ const DURATION = 6800;
  * the cycle; every control is clickable.
  */
 export function SectorMatrix() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [userPaused, setPaused] = useState(false);
+
+  const activeSection = useActiveSection(sectionRef);
+  const paused = userPaused || !activeSection;
 
   useEffect(() => {
     if (paused) return;
@@ -40,6 +46,7 @@ export function SectorMatrix() {
 
   return (
     <section
+      ref={sectionRef}
       id="client-matrix"
       aria-label="Client matrix — sectors we serve"
       className="relative scroll-mt-24 overflow-hidden bg-white py-24 sm:py-28"

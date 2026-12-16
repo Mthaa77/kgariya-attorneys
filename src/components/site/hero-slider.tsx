@@ -1,5 +1,7 @@
 "use client";
 
+import { useActiveSection } from "@/hooks/use-active-section";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
@@ -68,20 +70,20 @@ const CARD_ICONS = ["scale", "briefcase", "landmark"] as const;
 export function HeroSlider() {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(Boolean(reduceMotion));
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [userPaused, setPaused] = useState(Boolean(reduceMotion));
   const sectionRef = useRef<HTMLElement>(null);
 
   const go = useCallback((i: number) => {
     setIndex(((i % SLIDES.length) + SLIDES.length) % SLIDES.length);
   }, []);
 
+  const activeSection = useActiveSection(sectionRef);
+  const paused = userPaused || !activeSection;
+
   useEffect(() => {
     if (paused) return;
-    timer.current = setTimeout(() => go(index + 1), DURATION);
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
+    const timer = setTimeout(() => go(index + 1), DURATION);
+    return () => clearTimeout(timer);
   }, [index, paused, go]);
 
   // Scroll-linked parallax: image drifts, copy lifts away and fades
@@ -100,6 +102,7 @@ export function HeroSlider() {
   return (
     <section
       ref={sectionRef}
+      data-suspended={!activeSection}
       className="relative h-[100svh] min-h-[700px] max-h-[1000px] w-full overflow-hidden bg-navy-950"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -142,8 +145,8 @@ export function HeroSlider() {
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_28%_48%,rgba(198,165,92,0.15),transparent_42%),radial-gradient(ellipse_at_84%_22%,rgba(66,101,137,0.2),transparent_34%)]"
-        animate={reduceMotion ? undefined : { opacity: [0.55, 0.9, 0.55], scale: [1, 1.04, 1] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        animate={reduceMotion || !activeSection ? { opacity: 0.55, scale: 1 } : { opacity: [0.55, 0.9, 0.55], scale: [1, 1.04, 1] }}
+        transition={reduceMotion || !activeSection ? { duration: 0 } : { duration: 12, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.span
         aria-hidden

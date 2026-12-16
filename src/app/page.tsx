@@ -1,15 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { parseRoute, useRoute } from "@/lib/router";
+import { useSite } from "@/lib/store";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
-import { BookingDialog } from "@/components/site/booking-dialog";
-import { CallbackDialog } from "@/components/site/callback-dialog";
-import { SearchDialog } from "@/components/site/search-dialog";
-import { ThreeQuestions } from "@/components/site/three-questions";
 import { CookieConsent } from "@/components/site/cookie-consent";
 import { PreviewBanner } from "@/components/site/preview-banner";
 import { FloatingContact } from "@/components/site/floating-contact";
@@ -72,6 +69,16 @@ const LegalPage = dynamic(
   { loading: () => <RouteFallback /> }
 );
 
+const Dialogs = dynamic(() => import("@/components/site/dialogs"));
+
+function DeferredDialogs() {
+  const open = useSite((state) => state.dialog !== null);
+  // Keep the dialogs mounted after first use for exit transitions and form drafts.
+  const [mounted, setMounted] = useState(false);
+  if (open && !mounted) setMounted(true);
+  return mounted || open ? <Dialogs /> : null;
+}
+
 function PageContent({ route }: { route: string }) {
   const parts = parseRoute(route);
   const root = parts[0] ?? "";
@@ -122,10 +129,10 @@ export default function Site() {
           <motion.div
             key={route.split("?")[0]}
             initial={reduceMotion ? false : { opacity: 0, y: 22, scale: 0.993, filter: "blur(5px)" }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: "none" }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.997, filter: "blur(3px)" }}
             transition={reduceMotion ? { duration: 0.01 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: "50% 0%", willChange: "transform, opacity, filter" }}
+            style={{ transformOrigin: "50% 0%" }}
           >
             <PageContent route={route} />
           </motion.div>
@@ -134,10 +141,7 @@ export default function Site() {
       <Footer />
 
       {/* Global overlays */}
-      <BookingDialog />
-      <CallbackDialog />
-      <SearchDialog />
-      <ThreeQuestions />
+      <DeferredDialogs />
       <CookieConsent />
       <PreviewBanner />
       <FloatingContact />

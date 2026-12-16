@@ -297,7 +297,6 @@ export function ImageReveal({
       whileInView={{ clipPath: "inset(0% 0% 0% 0% round 30px)", opacity: 1, y: 0 }}
       viewport={viewport}
       transition={reduceMotion ? { duration: 0.01 } : { duration: 1.28, ease: EASE, delay }}
-      style={{ willChange: reduceMotion ? undefined : "clip-path, transform, opacity" }}
     >
       <motion.div
         className="absolute inset-0"
