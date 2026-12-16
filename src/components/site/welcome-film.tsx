@@ -40,7 +40,10 @@ export function WelcomeFilm() {
 
     let cancelled = false;
     void video.play().catch(() => {
-      if (!cancelled) setIsPlaying(false);
+      if (!cancelled) {
+        setIsPlaying(false);
+        setManualPlay(false);
+      }
     });
     return () => {
       cancelled = true;

@@ -70,7 +70,7 @@ const CARD_ICONS = ["scale", "briefcase", "landmark"] as const;
 export function HeroSlider() {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [userPaused, setPaused] = useState(Boolean(reduceMotion));
+  const [userPaused, setPaused] = useState<boolean | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
   const go = useCallback((i: number) => {
@@ -78,7 +78,7 @@ export function HeroSlider() {
   }, []);
 
   const activeSection = useActiveSection(sectionRef);
-  const paused = userPaused || !activeSection;
+  const paused = (userPaused ?? reduceMotion) || !activeSection;
 
   useEffect(() => {
     if (paused) return;
@@ -378,7 +378,7 @@ export function HeroSlider() {
               <ChevronRight className="h-5 w-5" />
             </button>
             <button
-              onClick={() => setPaused((p) => !p)}
+              onClick={() => setPaused(!paused)}
               aria-label={paused ? "Play slides" : "Pause slides"}
               className={cn(
                 "flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-all",

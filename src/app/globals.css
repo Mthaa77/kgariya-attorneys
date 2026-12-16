@@ -837,3 +837,14 @@
 [data-suspended="true"] :is(.animate-kenburns, .animate-light-sweep, .animate-scroll-cue) {
   animation-play-state: paused;
 }
+
+/* The ring is transparent until hover. Keep its fade transition intact. */
+.gradient-ring:not(:hover)::before,
+.decorations-paused :is(.animate-floaty, .animate-floaty-soft, .animate-aurora,
+  .animate-live-pulse, .animate-marquee, .animate-marquee-slow, .gold-text-shine) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-map-comet-wrap, .image-reveal-sweep { display: none; }
+}

@@ -456,14 +456,12 @@ export function SAMandateMap({ className = "" }: { className?: string }) {
       {MAP_ARCS.map((a) => (
         <g key={a.d}>
           <motion.path d={a.d} stroke="#d9bd7c" strokeOpacity="0.55" strokeWidth="1.4" fill="none" {...draw(reduced, a.delay, 1)} />
-          {!reduced && (
-            <motion.g className="svg-map-comet-wrap" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={VIEW} transition={{ delay: a.delay + 0.9, duration: 0.4 }}>
-              <motion.path
-                className="svg-map-comet"
-                d={a.d} pathLength={1} strokeDasharray="0.06 0.94" stroke={GOLD_SOFT} strokeWidth="1.7" strokeLinecap="round" fill="none"
-              />
-            </motion.g>
-          )}
+          <motion.g className="svg-map-comet-wrap" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={VIEW} transition={{ delay: a.delay + 0.9, duration: 0.4 }}>
+            <motion.path
+              className="svg-map-comet"
+              d={a.d} pathLength={1} strokeDasharray="0.06 0.94" stroke={GOLD_SOFT} strokeWidth="1.7" strokeLinecap="round" fill="none"
+            />
+          </motion.g>
         </g>
       ))}
       {/* city dots */}

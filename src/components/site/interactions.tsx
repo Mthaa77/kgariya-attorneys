@@ -307,16 +307,14 @@ export function ImageReveal({
       >
         <Image src={src} alt={alt} fill className={cn("object-cover", imgClassName)} sizes="50vw" />
       </motion.div>
-      {!reduceMotion && (
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[28%] -skew-x-[16deg] bg-gradient-to-r from-transparent via-white/30 to-transparent"
-          initial={{ x: "-150%", opacity: 0 }}
-          whileInView={{ x: "440%", opacity: [0, 0.75, 0] }}
-          viewport={viewport}
-          transition={{ duration: 1.15, ease: EASE, delay: delay + 0.18 }}
-        />
-      )}
+      <motion.span
+        aria-hidden
+        className="image-reveal-sweep pointer-events-none absolute inset-y-0 left-0 z-10 w-[28%] -skew-x-[16deg] bg-gradient-to-r from-transparent via-white/30 to-transparent"
+        initial={{ x: "-150%", opacity: 0 }}
+        whileInView={{ x: "440%", opacity: [0, 0.75, 0] }}
+        viewport={viewport}
+        transition={{ duration: 1.15, ease: EASE, delay: delay + 0.18 }}
+      />
     </motion.div>
   );
 }
